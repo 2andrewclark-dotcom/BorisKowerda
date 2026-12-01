@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boris Kowerda</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --graphite: #1C1C1E; --pearl: #F3F1EC; --red: #E63946; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--graphite); color: var(--pearl); font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--red); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .eyebrow { font-size: 13px; letter-spacing: .24em; text-transform: uppercase; font-weight: 600; color: var(--red); }
+  section { padding: 96px 0; }
+  h2 { font-size: clamp(40px, 5vw, 64px); line-height: 1.05; font-weight: 600; margin: 20px 0 40px; }
+  .light { background: var(--pearl); color: var(--graphite); }
+  .light .eyebrow { color: var(--graphite); border-bottom: 3px solid var(--red); display: inline-block; padding-bottom: 6px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  /* Header / nav */
+  header .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
+  .logo { font-size: 26px; font-weight: 700; letter-spacing: .04em; }
+  .logo span { color: var(--red); }
+  nav { display: flex; gap: 28px; flex-wrap: wrap; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+  nav a { padding: 12px 0; border-bottom: 2px solid transparent; }
+  nav a[aria-current="page"] { border-bottom-color: var(--red); }
+
+  /* Buttons */
+  .btns { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 16px 32px; font: 600 15px 'Inter', sans-serif; letter-spacing: .06em; cursor: pointer; border: 1px solid var(--pearl); background: transparent; color: var(--pearl); min-height: 48px; }
+  .btn.primary { background: var(--red); border-color: var(--red); color: var(--graphite); }
+  .btn:hover { color: var(--graphite); background: var(--pearl); border-color: var(--pearl); }
+  .btn.primary:hover { background: var(--pearl); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .light .btn { border-color: var(--graphite); color: var(--graphite); }
+  .light .btn:hover { background: var(--graphite); color: var(--pearl); }
+  .light .btn.primary { background: var(--red); border-color: var(--red); color: var(--graphite); }
+  .light .btn.primary:hover { background: var(--graphite); border-color: var(--graphite); color: var(--pearl); }
+
+  /* Editable text */
+  [data-edit] { white-space: pre-wrap; cursor: text; }
+  [data-edit]:hover { outline: 1px dashed currentColor; outline-offset: 6px; }
+  [data-edit]:focus { outline: 2px solid var(--red); outline-offset: 6px; }
+  .hint { font-size: 13px; opacity: .7; margin-top: 16px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 64px; align-items: center; padding-top: 72px; padding-bottom: 112px; }
+  .hero h1 { font-size: clamp(56px, 8vw, 112px); line-height: .95; font-weight: 600; margin: 24px 0 28px; }
+  .hero p { font-size: 19px; max-width: 480px; margin: 0 0 40px; opacity: .85; }
+  .portrait { aspect-ratio: 4/5; background: var(--pearl); color: var(--graphite); position: relative; display: flex; align-items: flex-end; padding: 28px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+  .portrait::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: var(--red); }
+  .page-head { padding: 64px 0 24px; }
+  .page-head h1 { font-size: clamp(48px, 7vw, 88px); line-height: .98; font-weight: 600; margin: 20px 0 16px; }
+  .page-head p { max-width: 640px; font-size: 18px; opacity: .85; margin: 0; }
+
+  /* Two-column text blocks */
+  .cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); gap: 64px; align-items: start; }
+  .cols h2 { margin-bottom: 0; }
+  .prose p { margin: 0 0 20px; font-size: 18px; line-height: 1.7; }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  a.card, div.card { border: 1px solid var(--pearl); padding: 36px 32px; display: block; min-height: 220px; }
+  a.card:hover { background: var(--pearl); color: var(--graphite); }
+  .card .num { font-family: 'Cormorant Garamond', serif; font-size: 56px; color: var(--red); font-weight: 700; line-height: 1; }
+  .card h3 { font-family: 'Cormorant Garamond', serif; font-size: 30px; margin: 12px 0; font-weight: 600; line-height: 1.15; }
+  .card p { margin: 0; font-size: 15px; opacity: .85; }
+  .light div.card { border-color: var(--graphite); }
+
+  /* Quote band */
+  .band { background: var(--red); color: var(--graphite); text-align: center; padding: 88px 0; }
+  .band blockquote { margin: 0 auto; max-width: 900px; padding: 0 40px; font-size: clamp(30px, 4vw, 48px); line-height: 1.2; font-weight: 600; }
+  .band .by { margin-top: 24px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; }
+  .band [data-edit]:focus { outline-color: var(--graphite); }
+
+  /* Private bill steps */
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0; border-top: 1px solid var(--graphite); border-left: 1px solid var(--graphite); }
+  .step { border-right: 1px solid var(--graphite); border-bottom: 1px solid var(--graphite); padding: 32px 28px; }
+  .step::before { counter-increment: s; content: "0" counter(s); font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 700; color: var(--red); line-height: 1; display: block; }
+  .step h3 { font-family: 'Cormorant Garamond', serif; font-size: 26px; margin: 10px 0 8px; font-weight: 600; line-height: 1.15; }
+  .step p { margin: 0; font-size: 15px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 32px; }
+  .fact { border-top: 3px solid var(--red); padding-top: 12px; }
+  .fact b { display: block; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+
+  /* TimelineJS-style timeline */
+  .tl { border: 1px solid var(--graphite); background: var(--pearl); color: var(--graphite); }
+  .tl-view { overflow: hidden; }
+  .tl-track { display: flex; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .tl-slide { flex: 0 0 100%; display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); min-height: 420px; }
+  .tl-media { background: var(--graphite); position: relative; display: flex; align-items: center; justify-content: center; color: var(--pearl); }
+  .tl-media img { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; inset: 0; }
+  .tl-media .ph { padding: 32px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; text-align: center; opacity: .75; }
+  .tl-media::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--red); }
+  .tl-text { padding: 48px 48px 40px; display: flex; flex-direction: column; justify-content: center; }
+  .tl-date { color: var(--red); font-size: 13px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+  .tl-head { font-family: 'Cormorant Garamond', serif; font-size: clamp(34px, 4vw, 52px); line-height: 1.05; font-weight: 600; margin: 12px 0 16px; }
+  .tl-body { margin: 0; font-size: 16px; white-space: pre-wrap; }
+  .tl-controls { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--graphite); }
+  .tl-arrow { width: 56px; height: 56px; flex: 0 0 56px; background: var(--graphite); color: var(--pearl); border: 0; font: 600 22px 'Inter', sans-serif; cursor: pointer; }
+  .tl-arrow:hover:not(:disabled) { background: var(--red); color: var(--graphite); }
+  .tl-arrow:disabled { opacity: .35; cursor: default; }
+  .tl-count { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; }
+  .tl-nav { position: relative; overflow-x: auto; border-top: 1px solid var(--graphite); background: var(--pearl); scrollbar-width: thin; }
+  .tl-nav-in { display: flex; position: relative; width: max-content; min-width: 100%; padding-top: 28px; }
+  .tl-nav-in::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: var(--graphite); }
+  .tl-mark { position: relative; flex: 0 0 200px; text-align: left; background: transparent; border: 0; color: var(--graphite); padding: 20px 20px 22px; cursor: pointer; font-family: 'Inter', sans-serif; min-height: 44px; }
+  .tl-mark::before { content: ""; position: absolute; top: -21px; left: 20px; width: 14px; height: 14px; background: var(--pearl); border: 2px solid var(--graphite); border-radius: 50%; }
+  .tl-mark .d { display: block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+  .tl-mark .h { display: block; font-family: 'Cormorant Garamond', serif; font-size: 20px; line-height: 1.15; font-weight: 600; margin-top: 4px; }
+  .tl-mark:hover .h { color: var(--red); }
+  .tl-mark[aria-current="true"] { background: var(--graphite); color: var(--pearl); }
+  .tl-mark[aria-current="true"]:hover .h { color: var(--pearl); }
+  .tl-mark[aria-current="true"]::before { background: var(--red); border-color: var(--red); }
+  .tl-edit { margin-top: 32px; border: 1px solid var(--graphite); }
+  .tl-edit summary { cursor: pointer; padding: 16px 20px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; min-height: 44px; }
+  .tl-edit .inner { padding: 8px 20px 24px; display: grid; gap: 20px; }
+  .ev { border: 1px solid var(--graphite); padding: 20px; display: grid; gap: 14px; }
+  .ev input[type=text], .ev textarea { background: var(--pearl); color: var(--graphite); border-color: var(--graphite); }
+  .ev textarea { min-height: 110px; }
+  .ev-row { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
+  .ev-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  /* Forms and notes */
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 48px; align-items: start; }
+  form.card { border: 1px solid var(--pearl); padding: 32px; display: grid; gap: 20px; min-height: 0; }
+  label { display: grid; gap: 8px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  input[type=text], select, textarea { width: 100%; background: var(--graphite); color: var(--pearl); border: 1px solid var(--pearl); padding: 14px 16px; min-height: 48px; font: 400 16px/1.5 'Inter', sans-serif; letter-spacing: normal; text-transform: none; border-radius: 0; }
+  textarea { min-height: 160px; resize: vertical; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .filters button { background: transparent; color: var(--pearl); border: 1px solid var(--pearl); padding: 10px 16px; min-height: 44px; font: 500 13px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--graphite); }
+  .note { border-top: 1px solid var(--pearl); padding: 24px 0; }
+  .note:last-child { border-bottom: 1px solid var(--pearl); }
+  .tag { color: var(--red); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; }
+  .note h3 { font-family: 'Cormorant Garamond', serif; font-size: 30px; margin: 6px 0 8px; font-weight: 600; line-height: 1.15; }
+  .note p { margin: 0; white-space: pre-wrap; opacity: .88; }
+  .note .src { font-size: 14px; opacity: .65; margin-top: 8px; }
+  .note .del { margin-top: 12px; background: none; border: 0; color: var(--pearl); text-decoration: underline; font: 500 13px 'Inter', sans-serif; cursor: pointer; min-height: 44px; padding: 0; }
+  .note .del:hover { color: var(--red); }
+  .empty { opacity: .65; padding: 24px 0; border-top: 1px solid var(--pearl); }
+  .tools { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .tools .btn { padding: 12px 20px; font-size: 13px; }
+
+  footer { background: var(--pearl); color: var(--graphite); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 48px; padding-bottom: 48px; font-size: 14px; }
+  footer .logo { font-size: 22px; }
+
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; gap: 24px; } }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 24px; }
+    nav { gap: 18px; }
+    .tl-slide { grid-template-columns: 1fr; }
+    .tl-media { min-height: 220px; }
+    .tl-text { padding: 32px 24px; }
+    .ev-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo serif" href="#/">KOWERDA<span>.</span></a>
+    <nav aria-label="Main">
+      <a href="#/" data-route="home">Home</a>
+      <a href="#/private-bill" data-route="private-bill">Private Bill</a>
+      <a href="#/timeline" data-route="timeline">Timeline</a>
+      <a href="#/notes" data-route="notes">Our Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<div class="page" id="page-home">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">Warsaw &middot; June 7, 1927</div>
+      <h1 class="serif">Boris<br>Kowerda</h1>
+      <p>A history project on a Russian émigré, a Cold War Congress, and the private bill that brought him to the United States.</p>
+      <div class="btns">
+        <a class="btn primary" href="#/private-bill">The private bill</a>
+        <a class="btn" href="#/timeline">View timeline</a>
+      </div>
+    </div>
+    <div class="portrait">[Portrait placeholder &mdash; add archival photo, source and date]</div>
+  </div>
+
+  <section class="light">
+    <div class="wrap cols">
+      <div>
+        <div class="eyebrow">Background</div>
+        <h2 class="serif">Who was Boris Kowerda?</h2>
+      </div>
+      <div class="prose">
+        <p data-edit="bg1" contenteditable="true">[Click to edit. Introduce Kowerda: where and when he was born, his family, and the world he grew up in.]</p>
+        <p data-edit="bg2" contenteditable="true">[Click to edit. Explain what he did in 1927 and why. Voykov was the Soviet ambassador to Poland and was shot in Warsaw on June 7, 1927.]</p>
+        <p data-edit="bg3" contenteditable="true">[Click to edit. Summarize what happened to him afterward.]</p>
+        <div class="hint">Click any text with a dotted outline to edit it. Changes save in this browser.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap cols">
+      <div>
+        <div class="eyebrow">Historical Context</div>
+        <h2 class="serif">Cold War politics</h2>
+      </div>
+      <div class="prose">
+        <p data-edit="cw1" contenteditable="true">[Click to edit. Describe the Cold War setting: U.S. and Soviet relations, anti-communism and how it shaped immigration debates.]</p>
+        <p data-edit="cw2" contenteditable="true">[Click to edit. Explain why a man who had killed a Soviet official might be seen differently in the United States of the 1950s.]</p>
+        <p data-edit="cw3" contenteditable="true">[Click to edit. Add the key laws, committees and people in Congress.]</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <blockquote class="serif" data-edit="quote" contenteditable="true">[Click here to type a quote from a primary source]</blockquote>
+    <div class="by" data-edit="quoteBy" contenteditable="true">Source &middot; Date</div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Explore the project</div>
+      <h2 class="serif">Where to next</h2>
+      <div class="cards">
+        <a class="card" href="#/private-bill"><div class="num">01</div><h3>The Private Bill</h3><p>How a private bill works, and why Walter would approve of Kowerda coming to the U.S.</p></a>
+        <a class="card" href="#/timeline"><div class="num">02</div><h3>Timeline</h3><p>The events that led to Kowerda being in the United States.</p></a>
+        <a class="card" href="#/notes"><div class="num">03</div><h3>Our Notes</h3><p>Our research notes and sources, sorted by topic.</p></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ PRIVATE BILL ============ -->
+<div class="page" id="page-private-bill">
+  <div class="wrap page-head">
+    <div class="eyebrow">The Private Bill</div>
+    <h1 class="serif">A law for one person</h1>
+    <p>A private bill is legislation that gives relief to a single named individual, such as permission to enter or stay in the country when ordinary immigration law would not allow it.</p>
+  </div>
+
+  <section class="light">
+    <div class="wrap">
+      <div class="eyebrow">The process</div>
+      <h2 class="serif">How a private bill moves</h2>
+      <div class="steps">
+        <div class="step"><h3>Introduced</h3><p>A member of Congress introduces a bill naming the person, usually at their request.</p></div>
+        <div class="step"><h3>Referred to committee</h3><p>The bill goes to the House Judiciary Committee, which handled immigration matters.</p></div>
+        <div class="step"><h3>Agencies report</h3><p>The committee asks agencies such as the Immigration and Naturalization Service for reports on the person.</p></div>
+        <div class="step"><h3>Committee decides</h3><p>The committee votes and files a report recommending that the bill pass or not.</p></div>
+        <div class="step"><h3>Floor votes</h3><p>The House and then the Senate vote. Private bills are handled separately from public ones.</p></div>
+        <div class="step"><h3>Signed into law</h3><p>The President signs it, and the named person receives the relief it grants.</p></div>
+      </div>
+      <p class="hint">General overview. Check details against your sources, since procedures varied across Congresses.</p>
+      <div class="facts">
+        <div class="fact"><b>Bill number</b><span data-edit="f1" contenteditable="true">[Add bill number]</span></div>
+        <div class="fact"><b>Sponsor</b><span data-edit="f2" contenteditable="true">[Add sponsor]</span></div>
+        <div class="fact"><b>Introduced</b><span data-edit="f3" contenteditable="true">[Add date]</span></div>
+        <div class="fact"><b>Outcome</b><span data-edit="f4" contenteditable="true">[Add result and date]</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Our interpretation</div>
+      <h2 class="serif">Why would Walter approve?</h2>
+      <div class="prose" style="max-width:820px;margin-bottom:48px">
+        <p data-edit="w0" contenteditable="true">[Click to edit. Introduce Walter: his office, committee role and politics. Confirm each detail with a source.]</p>
+        <p data-edit="w1" contenteditable="true">[Click to edit. Give your main argument in a few sentences.]</p>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="num">A</div><h3 data-edit="r1h" contenteditable="true">Reason one</h3><p data-edit="r1p" contenteditable="true">[Click to edit. Explain it and cite evidence.]</p></div>
+        <div class="card"><div class="num">B</div><h3 data-edit="r2h" contenteditable="true">Reason two</h3><p data-edit="r2p" contenteditable="true">[Click to edit. Explain it and cite evidence.]</p></div>
+        <div class="card"><div class="num">C</div><h3 data-edit="r3h" contenteditable="true">Reason three</h3><p data-edit="r3p" contenteditable="true">[Click to edit. Explain it and cite evidence.]</p></div>
+      </div>
+      <div class="btns" style="margin-top:48px">
+        <a class="btn primary" href="#/timeline">See the timeline</a>
+        <a class="btn" href="#/notes">Read our notes</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ TIMELINE ============ -->
+<div class="page" id="page-timeline">
+  <div class="wrap page-head">
+    <div class="eyebrow">Timeline</div>
+    <h1 class="serif">The road to the United States</h1>
+    <p>A brief timeline of the events that led to Kowerda being in the states.</p>
+  </div>
+  <section class="light" style="padding-top:56px">
+    <div class="wrap">
+      <div class="tl" id="tl" aria-roledescription="carousel" aria-label="Timeline of Boris Kowerda">
+        <div class="tl-view"><div class="tl-track" id="tlTrack"></div></div>
+        <div class="tl-controls">
+          <button class="tl-arrow" id="tlPrev" type="button" aria-label="Previous event">&larr;</button>
+          <div class="tl-count" id="tlCount" aria-live="polite"></div>
+          <button class="tl-arrow" id="tlNext" type="button" aria-label="Next event">&rarr;</button>
+        </div>
+        <div class="tl-nav" id="tlNav"><div class="tl-nav-in" id="tlNavIn"></div></div>
+      </div>
+      <details class="tl-edit">
+        <summary>Edit timeline events</summary>
+        <div class="inner">
+          <div id="tlEditor"></div>
+          <div><button class="btn primary" type="button" id="tlAdd">Add event</button></div>
+        </div>
+      </details>
+      <p class="hint">Use the arrows, click a marker, or press the left and right arrow keys. Events sort by the first four-digit year in the date.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ============ NOTES ============ -->
+<div class="page" id="page-notes">
+  <div class="wrap page-head">
+    <div class="eyebrow">Our Notes</div>
+    <h1 class="serif">What we have found</h1>
+    <p>Research notes and sources, sorted by topic.</p>
+  </div>
+  <section style="padding-top:48px">
+    <div class="wrap">
+      <div class="filters" id="filters" role="group" aria-label="Filter notes"></div>
+      <div id="noteList"></div>
+      <div class="tools">
+        <button class="btn" type="button" id="exportBtn">Export everything (.json)</button>
+        <label class="btn" style="display:inline-block;cursor:pointer;text-transform:none;letter-spacing:.06em;font-size:13px;padding:12px 20px">
+          Import
+          <input type="file" id="importFile" accept="application/json" style="display:none">
+        </label>
+      </div>
+    </div>
+  </section>
+  <section class="light">
+    <div class="wrap notes-grid">
+      <div>
+        <div class="eyebrow">Add a Note</div>
+        <h2 class="serif">Put your research here</h2>
+        <p style="max-width:420px">Type a note, pick a topic and cite where it came from. Notes save in this browser. Use Export to back up or share with your group.</p>
+      </div>
+      <form class="card" id="noteForm" style="border-color:var(--graphite)">
+        <label>Title <input type="text" id="fTitle" required placeholder="e.g. Committee report on the bill" style="background:var(--pearl);color:var(--graphite);border-color:var(--graphite)"></label>
+        <label>Topic
+          <select id="fCat" style="background:var(--pearl);color:var(--graphite);border-color:var(--graphite)">
+            <option>Background</option>
+            <option>Cold War Context</option>
+            <option>Private Bill</option>
+            <option>Why Walter</option>
+            <option>Timeline</option>
+            <option>Source / Bibliography</option>
+          </select>
+        </label>
+        <label>Note <textarea id="fBody" required placeholder="Write what you learned..." style="background:var(--pearl);color:var(--graphite);border-color:var(--graphite)"></textarea></label>
+        <label>Source <input type="text" id="fSrc" placeholder="Author, title, publisher, year, page" style="background:var(--pearl);color:var(--graphite);border-color:var(--graphite)"></label>
+        <button class="btn primary" type="submit">Add note</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="logo serif">KOWERDA<span>.</span></div>
+    <div>A student history project &middot; [Class / School] &middot; [Year]</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function load(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function uid() { return Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
+  function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
+
+  var KEY_NOTES = 'kowerda_notes_v1', KEY_EV = 'kowerda_events_v2', KEY_B = 'kowerda_blocks_v1';
+  var notes = load(KEY_NOTES, []);
+  var blocks = load(KEY_B, {});
+
+  // ---------- Router ----------
+  var TITLES = { 'home': 'Boris Kowerda', 'private-bill': 'The Private Bill', 'timeline': 'Timeline', 'notes': 'Our Notes' };
+  var ROUTES = { '#/': 'home', '#/private-bill': 'private-bill', '#/timeline': 'timeline', '#/notes': 'notes' };
+  var pages = document.querySelectorAll('.page');
+  function route() {
+    var name = ROUTES[location.hash] || 'home';
+    pages.forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + name); });
+    document.querySelectorAll('nav a').forEach(function (a) {
+      if (a.dataset.route === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.title = (name === 'home' ? '' : TITLES[name] + ' · ') + 'Boris Kowerda';
+    window.scrollTo(0, 0);
+    if (name === 'timeline') updatePos();
+  }
+
+  // ---------- Editable text blocks ----------
+  document.querySelectorAll('[data-edit]').forEach(function (n) {
+    var k = n.dataset.edit;
+    if (typeof blocks[k] === 'string') n.textContent = blocks[k];
+    n.addEventListener('input', function () { blocks[k] = n.innerText; save(KEY_B, blocks); });
+    n.addEventListener('paste', function (e) {
+      e.preventDefault();
+      var t = (e.clipboardData || window.clipboardData).getData('text');
+      document.execCommand('insertText', false, t);
+    });
+  });
+
+  // ---------- Timeline ----------
+  var events = load(KEY_EV, [
+    { id: uid(), date: '1927', head: 'Warsaw railway station', text: 'Soviet ambassador Pyotr Voykov is shot in Warsaw. Add what your research says about the day.', img: '' },
+    { id: uid(), date: '[DATE]', head: 'Trial and sentence', text: 'Add notes on the trial and its outcome.', img: '' },
+    { id: uid(), date: '[DATE]', head: 'Life after prison', text: 'Add notes on the years before he sought to come to the U.S.', img: '' },
+    { id: uid(), date: '[DATE]', head: 'Private bill introduced', text: 'Add the bill number, sponsor and what it asked for.', img: '' },
+    { id: uid(), date: '[DATE]', head: 'Arrival in the United States', text: 'Add how and when he arrived.', img: '' }
+  ]);
+  var cur = 0;
+  function yearOf(e) { var m = /\d{4}/.exec(e.date || ''); return m ? parseInt(m[0], 10) : Infinity; }
+  function sortEvents() {
+    events = events.map(function (e, i) { return { e: e, i: i }; }).sort(function (a, b) {
+      var ya = yearOf(a.e), yb = yearOf(b.e);
+      if (ya === yb) return a.i - b.i;
+      return ya < yb ? -1 : 1;
+    }).map(function (x) { return x.e; });
+  }
+  sortEvents();
+  function saveEv() { save(KEY_EV, events); }
+
+  var track = document.getElementById('tlTrack'), navIn = document.getElementById('tlNavIn'), nav = document.getElementById('tlNav');
+  var prevB = document.getElementById('tlPrev'), nextB = document.getElementById('tlNext'), countEl = document.getElementById('tlCount'), editor = document.getElementById('tlEditor');
+
+  function renderSlides() {
+    track.textContent = ''; navIn.textContent = '';
+    if (!events.length) { track.appendChild(el('div', 'tl-text', 'No events yet. Open "Edit timeline events" to add one.')); countEl.textContent = ''; return; }
+    if (cur > events.length - 1) cur = events.length - 1;
+    events.forEach(function (ev, i) {
+      var slide = el('div', 'tl-slide');
+      slide.setAttribute('role', 'group'); slide.setAttribute('aria-label', (i + 1) + ' of ' + events.length);
+      var media = el('div', 'tl-media');
+      function placeholder() { media.textContent = ''; media.appendChild(el('div', 'ph', '[Image placeholder] Paste an image link in the editor')); }
+      if (ev.img) { var im = document.createElement('img'); im.alt = ev.head || ''; im.onerror = placeholder; im.src = ev.img; media.appendChild(im); }
+      else placeholder();
+      var tx = el('div', 'tl-text');
+      tx.appendChild(el('div', 'tl-date', ev.date)); tx.appendChild(el('h3', 'tl-head', ev.head)); tx.appendChild(el('p', 'tl-body', ev.text));
+      slide.appendChild(media); slide.appendChild(tx); track.appendChild(slide);
+      var mk = el('button', 'tl-mark'); mk.type = 'button';
+      mk.appendChild(el('span', 'd', ev.date)); mk.appendChild(el('span', 'h', ev.head));
+      mk.addEventListener('click', function () { go(i); });
+      navIn.appendChild(mk);
+    });
+    updatePos();
+  }
+  function updatePos() {
+    track.style.transform = 'translateX(' + (-cur * 100) + '%)';
+    var marks = navIn.children;
+    for (var i = 0; i < marks.length; i++) { if (i === cur) marks[i].setAttribute('aria-current', 'true'); else marks[i].removeAttribute('aria-current'); }
+    prevB.disabled = cur <= 0; nextB.disabled = cur >= events.length - 1;
+    countEl.textContent = events.length ? (cur + 1) + ' / ' + events.length : '';
+    var m = marks[cur];
+    if (m && nav.clientWidth) nav.scrollTo({ left: m.offsetLeft - nav.clientWidth / 2 + m.offsetWidth / 2, behavior: 'smooth' });
+  }
+  function go(i) { cur = Math.max(0, Math.min(events.length - 1, i)); updatePos(); }
+  prevB.addEventListener('click', function () { go(cur - 1); });
+  nextB.addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('page-timeline').addEventListener('keydown', function (e) {
+    var t = e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft') go(cur - 1);
+    if (e.key === 'ArrowRight') go(cur + 1);
+  });
+  function field(labelText, node) { var l = document.createElement('label'); l.appendChild(document.createTextNode(labelText)); l.appendChild(node); return l; }
+  function renderEditor() {
+    editor.textContent = ''; editor.style.display = 'grid'; editor.style.gap = '20px';
+    events.forEach(function (ev, i) {
+      var box = el('div', 'ev');
+      var date = document.createElement('input'); date.type = 'text'; date.value = ev.date; date.placeholder = 'e.g. June 7, 1927';
+      var head = document.createElement('input'); head.type = 'text'; head.value = ev.head; head.placeholder = 'Headline';
+      var text = document.createElement('textarea'); text.value = ev.text;
+      var img = document.createElement('input'); img.type = 'text'; img.value = ev.img || ''; img.placeholder = 'https://... (optional image link)';
+      var row = el('div', 'ev-row'); row.appendChild(field('Date', date)); row.appendChild(field('Headline', head));
+      date.addEventListener('input', function () { ev.date = date.value; saveEv(); renderSlides(); });
+      head.addEventListener('input', function () { ev.head = head.value; saveEv(); renderSlides(); });
+      text.addEventListener('input', function () { ev.text = text.value; saveEv(); renderSlides(); });
+      img.addEventListener('change', function () { ev.img = img.value.trim(); saveEv(); renderSlides(); });
+      date.addEventListener('change', function () { sortEvents(); saveEv(); cur = Math.max(0, events.indexOf(ev)); renderSlides(); renderEditor(); });
+      var del = el('button', 'btn', 'Delete event'); del.type = 'button'; del.disabled = events.length <= 1;
+      del.addEventListener('click', function () {
+        if (confirm('Delete this event?')) { events.splice(i, 1); saveEv(); cur = Math.min(cur, events.length - 1); renderSlides(); renderEditor(); }
+      });
+      var goB = el('button', 'btn', 'Show this event'); goB.type = 'button';
+      goB.addEventListener('click', function () { go(i); document.getElementById('tl').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      var acts = el('div', 'ev-actions'); acts.appendChild(goB); acts.appendChild(del);
+      box.appendChild(row); box.appendChild(field('Description', text)); box.appendChild(field('Image link', img)); box.appendChild(acts);
+      editor.appendChild(box);
+    });
+  }
+  document.getElementById('tlAdd').addEventListener('click', function () {
+    events.push({ id: uid(), date: '[DATE]', head: 'New event', text: '', img: '' });
+    saveEv(); cur = events.length - 1; renderSlides(); renderEditor();
+    var boxes = editor.querySelectorAll('.ev'), last = boxes[boxes.length - 1];
+    if (last) { var f = last.querySelector('input'); f.focus(); f.select(); }
+  });
+
+  // ---------- Notes ----------
+  var BASE_CATS = ['Background', 'Cold War Context', 'Private Bill', 'Why Walter', 'Timeline', 'Source / Bibliography'];
+  var activeCat = 'All';
+  var filters = document.getElementById('filters'), list = document.getElementById('noteList');
+  function renderFilters() {
+    var cats = ['All'].concat(BASE_CATS);
+    notes.forEach(function (n) { if (cats.indexOf(n.cat) < 0) cats.push(n.cat); });
+    filters.textContent = '';
+    cats.forEach(function (c) {
+      var b = el('button', null, c); b.type = 'button'; b.setAttribute('aria-pressed', String(c === activeCat));
+      b.addEventListener('click', function () { activeCat = c; renderFilters(); renderNotes(); });
+      filters.appendChild(b);
+    });
+  }
+  function renderNotes() {
+    list.textContent = '';
+    var shown = notes.filter(function (n) { return activeCat === 'All' || n.cat === activeCat; });
+    if (!shown.length) { list.appendChild(el('div', 'empty', 'No notes here yet. Use the form below to add the first one.')); return; }
+    shown.slice().reverse().forEach(function (n) {
+      var a = el('article', 'note');
+      a.appendChild(el('div', 'tag', n.cat)); a.appendChild(el('h3', null, n.title)); a.appendChild(el('p', null, n.body));
+      if (n.src) a.appendChild(el('div', 'src', 'Source: ' + n.src));
+      var d = el('button', 'del', 'Delete note'); d.type = 'button';
+      d.addEventListener('click', function () {
+        if (confirm('Delete this note?')) { notes = notes.filter(function (x) { return x.id !== n.id; }); save(KEY_NOTES, notes); renderFilters(); renderNotes(); }
+      });
+      a.appendChild(d); list.appendChild(a);
+    });
+  }
+  document.getElementById('noteForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var t = document.getElementById('fTitle'), b = document.getElementById('fBody'), s = document.getElementById('fSrc'), c = document.getElementById('fCat');
+    notes.push({ id: uid(), title: t.value.trim(), cat: c.value, body: b.value.trim(), src: s.value.trim() });
+    save(KEY_NOTES, notes);
+    t.value = ''; b.value = ''; s.value = '';
+    activeCat = 'All'; renderFilters(); renderNotes();
+    filters.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---------- Export / import ----------
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    var data = JSON.stringify({ notes: notes, events: events, blocks: blocks }, null, 2);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    a.download = 'kowerda-project.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById('importFile').addEventListener('change', function (ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (Array.isArray(d.notes)) {
+          var ids = {}; notes.forEach(function (n) { ids[n.id] = true; });
+          d.notes.forEach(function (n) { if (n && n.id && !ids[n.id]) notes.push(n); });
+          save(KEY_NOTES, notes); renderFilters(); renderNotes();
+        }
+        if (Array.isArray(d.events) && d.events.length && confirm('Replace your timeline with the imported one?')) {
+          events = d.events; sortEvents(); saveEv(); cur = 0; renderSlides(); renderEditor();
+        }
+        if (d.blocks && typeof d.blocks === 'object' && confirm('Replace the page text (background, context, private bill) with the imported text?')) {
+          blocks = d.blocks; save(KEY_B, blocks);
+          document.querySelectorAll('[data-edit]').forEach(function (n) { if (typeof blocks[n.dataset.edit] === 'string') n.textContent = blocks[n.dataset.edit]; });
+        }
+      } catch (e) { alert('That file could not be read.'); }
+    };
+    r.readAsText(f); ev.target.value = '';
+  });
+
+  renderSlides(); renderEditor(); renderFilters(); renderNotes();
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
