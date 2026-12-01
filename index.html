@@ -148,6 +148,10 @@
   .tools { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
   .tools .btn { padding: 12px 20px; font-size: 13px; }
 
+  .locked .edit-only { display: none !important; }
+  .locked [data-edit] { cursor: auto; }
+  .locked [data-edit]:hover { outline: none; }
+
   footer { background: var(--pearl); color: var(--graphite); }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 48px; padding-bottom: 48px; font-size: 14px; }
   footer .logo { font-size: 22px; }
@@ -204,7 +208,7 @@
         <p data-edit="bg1" contenteditable="true">[Click to edit. Introduce Kowerda: where and when he was born, his family, and the world he grew up in.]</p>
         <p data-edit="bg2" contenteditable="true">[Click to edit. Explain what he did in 1927 and why. Voykov was the Soviet ambassador to Poland and was shot in Warsaw on June 7, 1927.]</p>
         <p data-edit="bg3" contenteditable="true">[Click to edit. Summarize what happened to him afterward.]</p>
-        <div class="hint">Click any text with a dotted outline to edit it. Changes save in this browser.</div>
+        <div class="hint edit-only">Click any text with a dotted outline to edit it. Changes save in this browser.</div>
       </div>
     </div>
   </section>
@@ -310,7 +314,7 @@
         </div>
         <div class="tl-nav" id="tlNav"><div class="tl-nav-in" id="tlNavIn"></div></div>
       </div>
-      <details class="tl-edit">
+      <details class="tl-edit edit-only">
         <summary>Edit timeline events</summary>
         <div class="inner">
           <div id="tlEditor"></div>
@@ -333,16 +337,17 @@
     <div class="wrap">
       <div class="filters" id="filters" role="group" aria-label="Filter notes"></div>
       <div id="noteList"></div>
-      <div class="tools">
+      <div class="tools edit-only">
         <button class="btn" type="button" id="exportBtn">Export everything (.json)</button>
         <label class="btn" style="display:inline-block;cursor:pointer;text-transform:none;letter-spacing:.06em;font-size:13px;padding:12px 20px">
           Import
           <input type="file" id="importFile" accept="application/json" style="display:none">
         </label>
+        <button class="btn primary" type="button" id="finalBtn">Download final read-only version</button>
       </div>
     </div>
   </section>
-  <section class="light">
+  <section class="light edit-only">
     <div class="wrap notes-grid">
       <div>
         <div class="eyebrow">Add a Note</div>
@@ -381,13 +386,16 @@
 <script>
 (function () {
   function load(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
-  function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function save(key, val) { if (LOCKED) return; try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   function uid() { return Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
   function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
 
+  /*BAKE_START*/var BAKED = null;/*BAKE_END*/
+  var LOCKED = !!(BAKED && BAKED.locked);
+  document.body.classList.toggle('locked', LOCKED);
   var KEY_NOTES = 'kowerda_notes_v1', KEY_EV = 'kowerda_events_v2', KEY_B = 'kowerda_blocks_v1';
-  var notes = load(KEY_NOTES, []);
-  var blocks = load(KEY_B, {});
+  var notes = LOCKED ? BAKED.notes : load(KEY_NOTES, []);
+  var blocks = LOCKED ? BAKED.blocks : load(KEY_B, {});
 
   // ---------- Router ----------
   var TITLES = { 'home': 'Boris Kowerda', 'private-bill': 'The Private Bill', 'timeline': 'Timeline', 'notes': 'Our Notes' };
@@ -408,6 +416,7 @@
   document.querySelectorAll('[data-edit]').forEach(function (n) {
     var k = n.dataset.edit;
     if (typeof blocks[k] === 'string') n.textContent = blocks[k];
+    if (LOCKED) { n.removeAttribute('contenteditable'); return; }
     n.addEventListener('input', function () { blocks[k] = n.innerText; save(KEY_B, blocks); });
     n.addEventListener('paste', function (e) {
       e.preventDefault();
@@ -417,7 +426,7 @@
   });
 
   // ---------- Timeline ----------
-  var events = load(KEY_EV, [
+  var events = LOCKED ? BAKED.events : load(KEY_EV, [
     { id: uid(), date: '1927', head: 'Warsaw railway station', text: 'Soviet ambassador Pyotr Voykov is shot in Warsaw. Add what your research says about the day.', img: '' },
     { id: uid(), date: '[DATE]', head: 'Trial and sentence', text: 'Add notes on the trial and its outcome.', img: '' },
     { id: uid(), date: '[DATE]', head: 'Life after prison', text: 'Add notes on the years before he sought to come to the U.S.', img: '' },
@@ -479,6 +488,7 @@
   });
   function field(labelText, node) { var l = document.createElement('label'); l.appendChild(document.createTextNode(labelText)); l.appendChild(node); return l; }
   function renderEditor() {
+    if (LOCKED) return;
     editor.textContent = ''; editor.style.display = 'grid'; editor.style.gap = '20px';
     events.forEach(function (ev, i) {
       var box = el('div', 'ev');
@@ -536,7 +546,8 @@
       d.addEventListener('click', function () {
         if (confirm('Delete this note?')) { notes = notes.filter(function (x) { return x.id !== n.id; }); save(KEY_NOTES, notes); renderFilters(); renderNotes(); }
       });
-      a.appendChild(d); list.appendChild(a);
+      if (!LOCKED) a.appendChild(d);
+      list.appendChild(a);
     });
   }
   document.getElementById('noteForm').addEventListener('submit', function (ev) {
@@ -578,6 +589,21 @@
       } catch (e) { alert('That file could not be read.'); }
     };
     r.readAsText(f); ev.target.value = '';
+  });
+
+  // ---------- Final read-only export ----------
+  document.getElementById('finalBtn').addEventListener('click', function () {
+    if (!confirm('This downloads a finished copy of the site that nobody can edit. Your notes, timeline and page text are baked in. Keep this editable file so you can make changes later. Continue?')) return;
+    var S = '/*BAKE_' + 'START*/', E = '/*BAKE_' + 'END*/';
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    var a1 = html.indexOf(S), b1 = html.indexOf(E);
+    if (a1 < 0 || b1 < 0) { alert('Could not build the final version. Open the original editable file and try again.'); return; }
+    var data = JSON.stringify({ locked: true, notes: notes, events: events, blocks: blocks }).replace(/</g, '\\u003c');
+    html = html.slice(0, a1) + S + 'var BAKED = ' + data + ';' + html.slice(b1);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'kowerda-final.html';
+    document.body.appendChild(a); a.click(); a.remove();
   });
 
   renderSlides(); renderEditor(); renderFilters(); renderNotes();
